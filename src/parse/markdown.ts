@@ -350,6 +350,7 @@ function extractListItems(raw: unknown, fallback: TextPayload): readonly { reado
       });
       return;
     }
+    visit(value.nodes, depth);
     visit(value.children, depth);
     visit(value.items, depth);
   }
@@ -376,10 +377,17 @@ function extractTableRows(raw: unknown): string[][] {
     }
     const type = readString(value, 'type') ?? '';
     if (type === 'table-row') {
-      const cells = Array.isArray(value.children) ? value.children : Array.isArray(value.cells) ? value.cells : [];
+      const cells = Array.isArray(value.children)
+        ? value.children
+        : Array.isArray(value.nodes)
+          ? value.nodes
+          : Array.isArray(value.cells)
+            ? value.cells
+            : [];
       rows.push(cells.map((cell) => collectPlainText(cell).replace(/\r?\n/g, '<br>')));
       return;
     }
+    visit(value.nodes);
     visit(value.children);
     visit(value.rows);
   }
@@ -407,7 +415,13 @@ function collectPlainText(value: unknown): string {
   if (typeof value.value === 'string') {
     return value.value;
   }
-  const children = Array.isArray(value.children) ? value.children : Array.isArray(value.content) ? value.content : undefined;
+  const children = Array.isArray(value.nodes)
+    ? value.nodes
+    : Array.isArray(value.children)
+      ? value.children
+      : Array.isArray(value.content)
+        ? value.content
+        : undefined;
   if (children !== undefined) {
     return children.map(collectPlainText).filter((part) => part.length > 0).join('\n');
   }

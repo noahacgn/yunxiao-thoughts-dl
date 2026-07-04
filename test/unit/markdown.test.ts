@@ -130,6 +130,41 @@ describe('renderSectionsToMarkdown', () => {
     expect(result.markdown).toContain('![real-image.png](./assets/doc/0001-real-image.png)');
   });
 
+  it('renders real Thoughts list and code text from raw.nodes', () => {
+    const sections: ThoughtsSection[] = [
+      {
+        _id: 'list-real',
+        content: {
+          type: 'unordered-list-wrapper',
+          raw: JSON.stringify({
+            nodes: [
+              { type: 'unordered-list-item', data: { depth: 0 }, text: '一级项目' },
+              { type: 'unordered-list-item', data: { depth: 1 }, text: '二级项目' }
+            ]
+          })
+        }
+      },
+      {
+        _id: 'code-real',
+        content: {
+          type: 'code-wrapper',
+          raw: JSON.stringify({
+            data: { language: 'python' },
+            nodes: [
+              { type: 'code-block', text: 'print("hello")' },
+              { type: 'code-block', text: 'print("world")' }
+            ]
+          })
+        }
+      }
+    ];
+
+    const result = renderSectionsToMarkdown(sections, { currentMarkdownPath: '文档.md' });
+
+    expect(result.markdown).toContain('- 一级项目\n  - 二级项目');
+    expect(result.markdown).toContain('```python\nprint("hello")\nprint("world")\n```');
+  });
+
   it('renders relation links and unknown block warnings', () => {
     const result = renderSectionsToMarkdown(
       [
