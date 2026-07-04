@@ -1,0 +1,48 @@
+{
+  "name": "yunxiao-thoughts-dl",
+  "version": "0.1.0",
+  "description": "Download Yunxiao Thoughts knowledge bases as local Markdown.",
+  "type": "module",
+  "bin": {
+    "thoughts-dl": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm typecheck && rollup -c && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "cac": "7.0.0",
+    "cli-progress": "3.12.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@rollup/plugin-typescript": "12.3.0",
+    "@types/cli-progress": "3.11.6",
+    "@types/node": "26.1.0",
+    "eslint": "10.6.0",
+    "msw": "2.14.6",
+    "rollup": "4.62.2",
+    "tslib": "2.8.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.62.1",
+    "vitest": "4.1.9"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "msw"
+    ]
+  },
+  "packageManager": "pnpm@11.7.0"
+}
