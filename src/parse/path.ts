@@ -162,7 +162,7 @@ export function toMarkdownRelativePath(fromMarkdownPath: string, toPath: string)
 }
 
 export function toPosixPath(value: string): string {
-  return value.split(path.sep).join('/');
+  return value.replace(/\\/g, '/');
 }
 
 export function buildWorkspacePathPlan(nodes: readonly ThoughtsNode[]): WorkspacePathPlan {

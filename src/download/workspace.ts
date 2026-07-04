@@ -56,38 +56,41 @@ export async function downloadWorkspace(options: RunDownloadOptions): Promise<Ru
     ...plan.documentPathByDocumentId.entries()
   ]);
 
-  const processResult = await runLimited(plan.documents, options.concurrency, async (document) => {
-    const result = await processDocument({
-      apiClient,
-      assetLimiter,
-      document,
-      outputDir,
-      progress,
-      relationPathById,
-      options,
-      workspaceId: parsedUrl.workspaceId
+  let processResult: readonly DocumentProcessResult[];
+  try {
+    processResult = await runLimited(plan.documents, options.concurrency, async (document) => {
+      const result = await processDocument({
+        apiClient,
+        assetLimiter,
+        document,
+        outputDir,
+        progress,
+        relationPathById,
+        options,
+        workspaceId: parsedUrl.workspaceId
+      });
+      progressWrite = progressWrite.then(async () => {
+        if (result.status === 'completed') {
+          markDocumentCompleted(progress, document.nodeId, {
+            markdownPath: document.markdownPath,
+            assetCount: result.assetCount,
+            warningCount: result.warningCount
+          });
+        } else if (result.status === 'failed') {
+          markDocumentFailed(progress, document.nodeId, {
+            markdownPath: document.markdownPath,
+            error: result.error
+          });
+        }
+        await saveProgress(progressPath, progress);
+      });
+      await progressWrite;
+      progressBar?.increment();
+      return { status: result.status } satisfies DocumentProcessResult;
     });
-    progressWrite = progressWrite.then(async () => {
-      if (result.status === 'completed') {
-        markDocumentCompleted(progress, document.nodeId, {
-          markdownPath: document.markdownPath,
-          assetCount: result.assetCount,
-          warningCount: result.warningCount
-        });
-      } else if (result.status === 'failed') {
-        markDocumentFailed(progress, document.nodeId, {
-          markdownPath: document.markdownPath,
-          error: result.error
-        });
-      }
-      await saveProgress(progressPath, progress);
-    });
-    await progressWrite;
-    progressBar?.increment();
-    return { status: result.status } satisfies DocumentProcessResult;
-  });
-
-  progressBar?.stop();
+  } finally {
+    progressBar?.stop();
+  }
   await writeWorkspaceIndex(outputDir, workspace, tree, plan.documentPathByNodeId);
 
   return {
