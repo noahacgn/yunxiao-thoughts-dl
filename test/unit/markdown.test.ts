@@ -165,6 +165,27 @@ describe('renderSectionsToMarkdown', () => {
     expect(result.markdown).toContain('```python\nprint("hello")\nprint("world")\n```');
   });
 
+  it('skips empty Thoughts list items instead of rendering bare bullets', () => {
+    const sections: ThoughtsSection[] = [
+      {
+        _id: 'list-empty',
+        content: {
+          type: 'unordered-list-wrapper',
+          raw: JSON.stringify({
+            nodes: [
+              { type: 'unordered-list-item', data: { depth: 0 }, text: '有效项目' },
+              { type: 'unordered-list-item', data: { depth: 0 }, text: '' }
+            ]
+          })
+        }
+      }
+    ];
+
+    const result = renderSectionsToMarkdown(sections, { currentMarkdownPath: '文档.md' });
+
+    expect(result.markdown).toBe('- 有效项目\n');
+  });
+
   it('renders relation links and unknown block warnings', () => {
     const result = renderSectionsToMarkdown(
       [

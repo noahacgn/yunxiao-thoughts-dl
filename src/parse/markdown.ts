@@ -121,9 +121,11 @@ function renderList(section: ThoughtsSection, ordered: boolean): string {
   const raw = getRawValue(section);
   const items = extractListItems(raw, getTextPayload(section));
   return items
+    .map((item) => ({ ...item, text: renderInlinePayload(item.payload) }))
+    .filter((item) => item.text.trim().length > 0)
     .map((item) => {
       const indent = '  '.repeat(Math.max(0, item.depth));
-      return `${indent}${ordered ? '1.' : '-'} ${renderInlinePayload(item.payload)}`;
+      return `${indent}${ordered ? '1.' : '-'} ${item.text}`;
     })
     .join('\n');
 }
