@@ -99,6 +99,37 @@ describe('renderSectionsToMarkdown', () => {
     expect(result.markdown).not.toContain('token=secret');
   });
 
+  it('extracts real Thoughts assets from raw.data', () => {
+    const sections: ThoughtsSection[] = [
+      {
+        _id: 'image-real',
+        content: {
+          type: 'image',
+          raw: JSON.stringify({
+            data: {
+              downloadUrl: 'https://cdn.example.com/path/real-image.png',
+              width: 1440
+            }
+          })
+        }
+      }
+    ];
+    const assets = collectSectionAssets(sections);
+    const result = renderSectionsToMarkdown(sections, {
+      currentMarkdownPath: '文档.md',
+      assetPathById: new Map([['image-real', 'assets\\doc\\0001-real-image.png']])
+    });
+
+    expect(assets).toEqual([
+      expect.objectContaining({
+        assetId: 'image-real',
+        sourceUrl: 'https://cdn.example.com/path/real-image.png',
+        title: 'real-image.png'
+      })
+    ]);
+    expect(result.markdown).toContain('![real-image.png](./assets/doc/0001-real-image.png)');
+  });
+
   it('renders relation links and unknown block warnings', () => {
     const result = renderSectionsToMarkdown(
       [

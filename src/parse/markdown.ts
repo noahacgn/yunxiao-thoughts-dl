@@ -253,21 +253,50 @@ function getRawValue(section: ThoughtsSection): unknown {
 
 function extractAsset(section: ThoughtsSection, index: number, type: 'image' | 'attachment'): NormalizedThoughtsAsset | undefined {
   const raw = getRawValue(section);
+  const rawData = readRecord(raw, 'data');
+  const contentData = readRecord(section.content, 'data');
   const sourceUrl =
     readString(raw, 'downloadUrl') ??
+    readString(rawData, 'downloadUrl') ??
+    readString(contentData, 'downloadUrl') ??
     readString(raw, 'url') ??
+    readString(rawData, 'url') ??
+    readString(contentData, 'url') ??
     readString(section.content, 'downloadUrl') ??
     readString(section.content, 'url');
   const fileName =
     readString(raw, 'fileName') ??
+    readString(rawData, 'fileName') ??
+    readString(contentData, 'fileName') ??
     readString(raw, 'filename') ??
+    readString(rawData, 'filename') ??
     readString(raw, 'name') ??
+    readString(rawData, 'name') ??
+    readString(contentData, 'name') ??
     readString(section.content, 'fileName') ??
     readString(section.content, 'name');
-  const mimeType = readString(raw, 'mimeType') ?? readString(raw, 'contentType') ?? readString(section.content, 'mimeType');
-  const fileKey = readString(raw, 'fileKey') ?? readString(section.content, 'fileKey');
-  const fileSize = readNumber(raw, 'fileSize') ?? readNumber(raw, 'size') ?? readNumber(section.content, 'fileSize');
-  const title = fileName ?? readString(raw, 'title') ?? (type === 'image' ? 'image' : 'attachment');
+  const mimeType =
+    readString(raw, 'mimeType') ??
+    readString(rawData, 'mimeType') ??
+    readString(contentData, 'mimeType') ??
+    readString(raw, 'contentType') ??
+    readString(rawData, 'contentType') ??
+    readString(section.content, 'mimeType');
+  const fileKey = readString(raw, 'fileKey') ?? readString(rawData, 'fileKey') ?? readString(contentData, 'fileKey') ?? readString(section.content, 'fileKey');
+  const fileSize =
+    readNumber(raw, 'fileSize') ??
+    readNumber(rawData, 'fileSize') ??
+    readNumber(contentData, 'fileSize') ??
+    readNumber(raw, 'size') ??
+    readNumber(rawData, 'size') ??
+    readNumber(section.content, 'fileSize');
+  const title =
+    fileName ??
+    readString(raw, 'title') ??
+    readString(rawData, 'title') ??
+    readString(contentData, 'title') ??
+    getUrlFileName(sourceUrl) ??
+    (type === 'image' ? 'image' : 'attachment');
   if (sourceUrl === undefined && fileName === undefined) {
     return undefined;
   }
@@ -281,6 +310,19 @@ function extractAsset(section: ThoughtsSection, index: number, type: 'image' | '
     fileKey,
     title
   };
+}
+
+function getUrlFileName(sourceUrl: string | undefined): string | undefined {
+  if (sourceUrl === undefined || sourceUrl.length === 0) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(sourceUrl);
+    const basename = path.posix.basename(parsed.pathname);
+    return basename.length > 0 ? decodeURIComponent(basename) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function extractListItems(raw: unknown, fallback: TextPayload): readonly { readonly depth: number; readonly payload: TextPayload }[] {
