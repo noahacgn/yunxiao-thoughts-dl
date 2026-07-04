@@ -1,3 +1,5 @@
+import { downloadWorkspace } from './download/workspace.js';
+
 export interface RunDownloadOptions {
   readonly url: string;
   readonly ticket?: string;
@@ -7,6 +9,8 @@ export interface RunDownloadOptions {
   readonly concurrency: number;
   readonly resourceConcurrency: number;
   readonly retry: number;
+  readonly progress?: boolean;
+  readonly fetchImpl?: typeof fetch;
 }
 
 export interface RunDownloadResult {
@@ -18,6 +22,5 @@ export interface RunDownloadResult {
 }
 
 export async function runDownload(options: RunDownloadOptions): Promise<RunDownloadResult> {
-  void options;
-  throw new Error('runDownload is not implemented yet.');
+  return downloadWorkspace(options);
 }

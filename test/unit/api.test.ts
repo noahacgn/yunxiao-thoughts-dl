@@ -49,4 +49,24 @@ describe('ThoughtsApiClient', () => {
       expect(error instanceof Error ? error.message : String(error)).not.toContain('secret-ticket');
     });
   });
+
+  it('reads file versions and surfaces 404 as an API error', async () => {
+    const okClient = new ThoughtsApiClient({
+      ticket: 'ticket',
+      fetchImpl: async () => new Response(JSON.stringify({ result: [{ id: 'v1', fileName: 'demo.pdf' }] }))
+    });
+    await expect(okClient.getFileVersions('ws', 'file')).resolves.toEqual([{ id: 'v1', fileName: 'demo.pdf' }]);
+
+    const emptyClient = new ThoughtsApiClient({
+      ticket: 'ticket',
+      fetchImpl: async () => new Response(JSON.stringify({ result: [] }))
+    });
+    await expect(emptyClient.getFileVersions('ws', 'file')).resolves.toEqual([]);
+
+    const missingClient = new ThoughtsApiClient({
+      ticket: 'ticket',
+      fetchImpl: async () => new Response(JSON.stringify({ errorCode: 404014, message: 'missing' }), { status: 404 })
+    });
+    await expect(missingClient.getFileVersions('ws', 'file')).rejects.toBeInstanceOf(ThoughtsApiError);
+  });
 });

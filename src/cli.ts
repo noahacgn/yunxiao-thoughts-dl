@@ -51,7 +51,8 @@ async function main(): Promise<void> {
         ignoreAssets: Boolean(options.ignoreAssets),
         concurrency: toPositiveInteger(options.concurrency, '--concurrency'),
         resourceConcurrency: toPositiveInteger(options.resourceConcurrency, '--resource-concurrency'),
-        retry: toPositiveInteger(options.retry, '--retry')
+        retry: toPositiveInteger(options.retry, '--retry'),
+        progress: process.stdout.isTTY
       });
 
       process.stdout.write(
